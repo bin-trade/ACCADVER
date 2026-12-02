@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ACCAD VÉRIFICATION</title>
+<meta name="theme-color" content="#0f6b2f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="../shared/app.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="brand"><img src="../shared/assets/logo-accad.png" alt="" width="42" height="42"><div><strong>ACCAD VÉRIFICATION</strong><small>Contrôle des reçus</small></div></div>
+  <div class="chips" aria-label="État du système"><span id="chip-net" class="chip info">…</span><span id="chip-sync" class="chip info">…</span></div>
+</header>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<main>
+  <section class="card" aria-label="Synchronisation">
+    <div class="row" style="margin-top:0;align-items:center;justify-content:space-between">
+      <div><strong id="sync-text">Synchronisation…</strong><br><small id="sync-detail" class="muted"></small></div>
+      <button id="btn-sync" class="secondary small" type="button" style="flex:0 0 auto">Synchroniser</button>
+    </div>
+    <div id="sync-alert"></div>
+  </section>
+
+  <section class="card">
+    <h1>Vérifier un reçu</h1>
+    <p class="muted">La vérification consulte les données : elle n’enregistre aucune perception.</p>
+    <div id="scan-zone" hidden>
+      <div class="scanner"><video id="video" muted playsinline></video><div class="frame"></div></div>
+      <p id="scan-msg" class="muted" role="status">Placez le QR du reçu dans le cadre.</p>
+    </div>
+    <div class="row">
+      <button id="btn-scan" type="button">Scanner le QR du reçu</button>
+      <button id="btn-stop" type="button" class="secondary" hidden>Arrêter la caméra</button>
+    </div>
+    <label for="manual-q">Ou saisir la référence du reçu</label>
+    <div class="row" style="margin-top:0"><input id="manual-q" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="AP-XXXXXX-AAAAMMJJ-HHMMSS-XXXXXX" style="flex:1 1 220px"><button id="btn-manual" type="button" style="flex:0 0 auto">Vérifier</button></div>
+    <ul id="manual-matches" class="list" style="margin-top:10px"></ul>
+  </section>
+
+  <section id="result-card" class="card" aria-live="polite" hidden></section>
+
+  <section class="card">
+    <h2>Derniers contrôles sur cet appareil</h2>
+    <ul id="recent" class="list"></ul>
+    <p id="recent-empty" class="muted">Aucun contrôle pour le moment.</p>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<script src="../shared/config.js"></script>
+<script src="../shared/vendor/jsQR.js"></script>
+<script src="../shared/core.js"></script>
+<script src="../shared/sync.js"></script>
+<script src="../shared/scanner.js"></script>
+<script src="app.js"></script>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}</script>
+</body>
+</html>
