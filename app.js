@@ -18,7 +18,9 @@
     const stale = r.source === 'COPIE_LOCALE' && r.copyAt && Date.now() - r.copyAt > (A.cfg.staleCopyHours || 24) * 3600000;
     let html = `<div class="verdict ${v[0]}" role="status"><span class="big" aria-hidden="true">${v[1]}</span>${A.esc(v[2])}${r.reason ? `<small>${A.esc(r.reason)}</small>` : ''}</div>`;
     if (r.source === 'EN_LIGNE') html += `<div class="alert alert-info">Vérification en ligne auprès du service central, le ${A.esc(A.when(r.checkedAt))}.</div>`;
-    else if (r.source === 'COPIE_LOCALE') html += `<div class="alert alert-warn">Vérification HORS LIGNE : résultat établi d’après la copie locale synchronisée le ${A.esc(A.when(r.copyAt))}. Ce n’est pas une vérification en temps réel.${stale ? ' Cette copie est ancienne : synchronisez dès que possible.' : ''}</div>`;
+    else if (r.decision === 'CACHE_LOCAL') html += `<div class="alert alert-success">Reçu connu dans la copie locale synchronisée le ${A.esc(A.when(r.copyAt))}. Conformité établie instantanément sans interroger le serveur.${stale ? ' La copie est ancienne : synchronisez dès que possible.' : ''}</div>`;
+    else if (r.decision === 'QR_PLUS_RECENT_HORS_LIGNE') html += `<div class="alert alert-warn">Ce reçu est postérieur à la dernière synchronisation. Le serveur doit être joint avant de conclure.</div>`;
+    else if (r.source === 'COPIE_LOCALE') html += `<div class="alert alert-warn">Reçu absent de la copie locale. Hors connexion, le système ne peut pas conclure à une non-conformité : ${A.esc(r.reason || 'connexion nécessaire')}.</div>`;
     if (r.raisons && r.raisons.length) html += `<div class="alert alert-warn"><ul style="margin:0;padding-left:18px">${r.raisons.map((x) => `<li>${A.esc(x)}</li>`).join('')}</ul></div>`;
     if (op) {
       const ctl = r.controles; const prior = ctl ? (ctl.nombre ? `${ctl.nombre} contrôle(s) enregistré(s)${ctl.dernier ? ', dernier le ' + ctl.dernier.date + ' à ' + String(ctl.dernier.heure).slice(0, 5) + ' (' + ctl.dernier.resultat + ')' : ''}` : 'Aucun contrôle enregistré avant celui-ci') : 'Information disponible en ligne';
@@ -29,11 +31,11 @@
     A.ui.live(v[2]);
   }
 
-  async function check(text) {
+  async function check(text, scanned) {
     if (busy) return; busy = true;
     try {
       let result;
-      try { result = await A.lookupReceipt(text); }
+      try { result = await A.lookupReceipt(text, { scanned: Boolean(scanned) }); }
       catch (e) { result = { etat: 'INDISPONIBLE', reason: e.message || 'Vérification impossible pour le moment.' }; }
       renderResult(result);
       await A.recordVerification(result);
@@ -45,7 +47,7 @@
   function stopScan() { A.scanner.stop(); $('scan-zone').hidden = true; $('btn-stop').hidden = true; $('btn-scan').hidden = false; }
   async function startScan() {
     $('scan-zone').hidden = false; $('btn-stop').hidden = false; $('btn-scan').hidden = true; $('scan-msg').textContent = 'Placez le QR du reçu dans le cadre.';
-    await A.scanner.start($('video'), async (text) => { stopScan(); await check(text); }, (msg) => { $('scan-msg').textContent = msg; $('btn-scan').hidden = false; $('btn-scan').textContent = 'Réessayer'; });
+    await A.scanner.start($('video'), async (text) => { stopScan(); await check(text, true); }, (msg) => { $('scan-msg').textContent = msg; $('btn-scan').hidden = false; $('btn-scan').textContent = 'Réessayer'; });
   }
   $('btn-scan').addEventListener('click', startScan);
   $('btn-stop').addEventListener('click', stopScan);
